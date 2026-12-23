@@ -20,6 +20,7 @@ from app.services.auth_service import AuthService
 from app.services.bodyweight_service import BodyweightService
 from app.services.exercise_service import ExerciseService
 from app.services.health_service import HealthService
+from app.services.recommendation_service import RecommendationService
 from app.services.routine_service import RoutineService
 from app.services.workout_service import WorkoutService
 
@@ -102,6 +103,17 @@ def get_analytics_service(
         exercise_repository=ExerciseRepository(session),
         routine_repository=RoutineRepository(session),
         bodyweight_repository=BodyweightRepository(session),
+    )
+
+
+def get_recommendation_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> RecommendationService:
+    """Build RecommendationService with its read repositories."""
+    return RecommendationService(
+        exercise_repository=ExerciseRepository(session),
+        workout_repository=WorkoutRepository(session),
+        routine_repository=RoutineRepository(session),
     )
 
 

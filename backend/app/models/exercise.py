@@ -11,12 +11,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     Numeric,
     String,
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -38,6 +39,10 @@ class Exercise(Base):
             name="equipment_valid",
         ),
         CheckConstraint("default_increment_kg > 0", name="default_increment_positive"),
+        CheckConstraint(
+            "default_rest_seconds BETWEEN 30 AND 300",
+            name="default_rest_seconds_range",
+        ),
         Index("ix_exercises_user_id_is_compound", "user_id", "is_compound"),
         Index(
             "uq_exercises_global_lower_name",
@@ -73,6 +78,18 @@ class Exercise(Base):
         nullable=False,
         default=Decimal("2.50"),
         server_default=text("2.50"),
+    )
+    form_cues: Mapped[list[str]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=list,
+        server_default=text("'[]'::jsonb"),
+    )
+    default_rest_seconds: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=90,
+        server_default=text("90"),
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

@@ -24,8 +24,17 @@ def test_settings() -> Settings:
     return get_settings()
 
 
+@pytest.fixture(scope="session")
+def _test_schema_synced() -> dict[str, bool]:
+    """Track whether test DB schema has been refreshed once for this pytest session."""
+    return {"synced": False}
+
+
 @pytest.fixture
-async def db_engine(test_settings: Settings) -> AsyncGenerator[AsyncEngine, None]:
+async def db_engine(
+    test_settings: Settings,
+    _test_schema_synced: dict[str, bool],
+) -> AsyncGenerator[AsyncEngine, None]:
     """Provide an isolated async engine targeting the dedicated test database."""
     engine = create_async_engine(
         test_settings.test_database_url,
@@ -33,7 +42,10 @@ async def db_engine(test_settings: Settings) -> AsyncGenerator[AsyncEngine, None
         echo=False,
     )
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        if not _test_schema_synced["synced"]:
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.run_sync(Base.metadata.create_all)
+            _test_schema_synced["synced"] = True
     try:
         yield engine
     finally:

@@ -29,6 +29,8 @@ def _to_exercise_response(exercise: Exercise) -> ExerciseResponse:
         equipment=EquipmentType(exercise.equipment),
         is_compound=exercise.is_compound,
         default_increment_kg=exercise.default_increment_kg,
+        default_rest_seconds=exercise.default_rest_seconds,
+        form_cues=list(exercise.form_cues),
         muscle_groups=[
             ExerciseMuscleResponse(
                 muscle_group=MuscleGroup(item.muscle_group),
@@ -117,6 +119,8 @@ class ExerciseService:
             equipment=payload.equipment.value,
             is_compound=payload.is_compound,
             default_increment_kg=payload.default_increment_kg,
+            default_rest_seconds=payload.default_rest_seconds,
+            form_cues=list(payload.form_cues),
         )
         mappings = _build_muscle_mappings(payload.primary_muscle, payload.secondary_muscles)
         created = await self._exercise_repository.create(exercise, mappings)
@@ -157,6 +161,10 @@ class ExerciseService:
             exercise.is_compound = payload.is_compound
         if payload.default_increment_kg is not None:
             exercise.default_increment_kg = payload.default_increment_kg
+        if payload.default_rest_seconds is not None:
+            exercise.default_rest_seconds = payload.default_rest_seconds
+        if payload.form_cues is not None:
+            exercise.form_cues = list(payload.form_cues)
 
         if payload.primary_muscle is not None or payload.secondary_muscles is not None:
             current_primary = next(
