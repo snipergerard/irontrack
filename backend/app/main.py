@@ -8,7 +8,14 @@ from fastapi.responses import JSONResponse
 from app.api.v1.router import api_v1_router
 from app.api.v1.routers.health import router as root_health_router
 from app.core.config import get_settings
-from app.core.exceptions import AppError, AuthenticationError, ConflictError
+from app.core.exceptions import (
+    AppError,
+    AuthenticationError,
+    ConflictError,
+    ForbiddenError,
+    NotFoundError,
+    ValidationDomainError,
+)
 from app.db.session import engine
 
 
@@ -54,6 +61,30 @@ def create_app() -> FastAPI:
             status_code=status.HTTP_401_UNAUTHORIZED,
             content={"detail": exc.message, "error_code": exc.error_code},
             headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    @application.exception_handler(NotFoundError)
+    async def handle_not_found_error(_request: Request, exc: NotFoundError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"detail": exc.message, "error_code": exc.error_code},
+        )
+
+    @application.exception_handler(ForbiddenError)
+    async def handle_forbidden_error(_request: Request, exc: ForbiddenError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"detail": exc.message, "error_code": exc.error_code},
+        )
+
+    @application.exception_handler(ValidationDomainError)
+    async def handle_validation_domain_error(
+        _request: Request,
+        exc: ValidationDomainError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={"detail": exc.message, "error_code": exc.error_code},
         )
 
     @application.exception_handler(AppError)

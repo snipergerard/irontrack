@@ -8,11 +8,20 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import InvalidTokenError
 from app.db.session import get_db_session
 from app.models.user import User
+from app.repositories.bodyweight_repository import BodyweightRepository
+from app.repositories.exercise_repository import ExerciseRepository
 from app.repositories.health_repository import HealthRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
+from app.repositories.routine_repository import RoutineRepository
 from app.repositories.user_repository import UserRepository
+from app.repositories.workout_repository import WorkoutRepository
+from app.services.analytics_service import AnalyticsService
 from app.services.auth_service import AuthService
+from app.services.bodyweight_service import BodyweightService
+from app.services.exercise_service import ExerciseService
 from app.services.health_service import HealthService
+from app.services.routine_service import RoutineService
+from app.services.workout_service import WorkoutService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -38,6 +47,61 @@ def get_auth_service(
         user_repository=UserRepository(session),
         refresh_token_repository=RefreshTokenRepository(session),
         settings=settings,
+    )
+
+
+def get_exercise_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ExerciseService:
+    """Build ExerciseService with its repository dependency."""
+    return ExerciseService(
+        session=session,
+        exercise_repository=ExerciseRepository(session),
+    )
+
+
+def get_routine_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> RoutineService:
+    """Build RoutineService with its repository dependencies."""
+    return RoutineService(
+        session=session,
+        routine_repository=RoutineRepository(session),
+        exercise_repository=ExerciseRepository(session),
+    )
+
+
+def get_workout_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> WorkoutService:
+    """Build WorkoutService with its repository dependencies."""
+    return WorkoutService(
+        session=session,
+        workout_repository=WorkoutRepository(session),
+        routine_repository=RoutineRepository(session),
+        exercise_repository=ExerciseRepository(session),
+    )
+
+
+def get_bodyweight_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> BodyweightService:
+    """Build BodyweightService with its repository dependency."""
+    return BodyweightService(
+        session=session,
+        bodyweight_repository=BodyweightRepository(session),
+    )
+
+
+def get_analytics_service(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> AnalyticsService:
+    """Build AnalyticsService with its read repositories."""
+    return AnalyticsService(
+        workout_repository=WorkoutRepository(session),
+        exercise_repository=ExerciseRepository(session),
+        routine_repository=RoutineRepository(session),
+        bodyweight_repository=BodyweightRepository(session),
     )
 
 

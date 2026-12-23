@@ -61,3 +61,28 @@ class InactiveUserError(AuthenticationError):
 
     def __init__(self, message: str = "User account is inactive.") -> None:
         super().__init__(message, error_code="inactive_user")
+
+
+class NotFoundError(AppError):
+    """Raised when a requested resource does not exist or is not visible to the user."""
+
+    def __init__(self, message: str = "Resource not found.", error_code: str = "not_found") -> None:
+        super().__init__(message, error_code=error_code)
+
+
+class ForbiddenError(AppError):
+    """Raised when a user is not permitted to perform an action on a resource."""
+
+    def __init__(
+        self,
+        message: str = "You do not have permission to perform this action.",
+        error_code: str = "forbidden",
+    ) -> None:
+        super().__init__(message, error_code=error_code)
+
+
+class ValidationDomainError(AppError):
+    """Raised when a business rule validation fails."""
+
+    def __init__(self, message: str, error_code: str = "validation_error") -> None:
+        super().__init__(message, error_code=error_code)
